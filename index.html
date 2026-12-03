@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d16">
+  <title>EstateFlow | Real Estate Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #090d16;
+      --surface: #131b2e;
+      --surface-raised: #1a243b;
+      --surface-hover: #202c46;
+      --line: rgba(255,255,255,.08);
+      --line-strong: rgba(255,255,255,.13);
+      --text: #edf2ff;
+      --muted: #9aa8c2;
+      --subtle: #71809c;
+      --accent: #818cf8;
+      --accent-bright: #a5b4fc;
+      --cyan: #67e8f9;
+      --green: #6ee7b7;
+      --red: #fda4af;
+      --amber: #fcd34d;
+      --radius: 16px;
+      --shadow-card: 0 18px 42px rgba(0,0,0,.28), 0 4px 12px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% 2%, rgba(79,70,229,.13), transparent 34rem),
+        radial-gradient(ellipse at 40% 72%, rgba(8,145,178,.055), transparent 42rem),
+        var(--canvas);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 5;
+      display: flex;
+      width: 254px;
+      flex-direction: column;
+      padding: 26px 16px 18px;
+      border-right: 1px solid rgba(255,255,255,.07);
+      background: linear-gradient(160deg, rgba(20,29,48,.98), rgba(11,16,28,.99));
+      box-shadow: 12px 0 38px rgba(0,0,0,.2), inset -1px 0 0 rgba(255,255,255,.025);
+      color: var(--text);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 34px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 13px;
+      background: linear-gradient(145deg, #818cf8, #4f46e5 70%, #3730a3);
+      box-shadow: 0 8px 20px rgba(79,70,229,.34), inset 0 1px 0 rgba(255,255,255,.3);
+      color: white;
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.5px; }
+    .brand-caption { margin-top: 3px; color: #8290aa; font-size: 9px; font-weight: 700; letter-spacing: 1.15px; }
+    .nav-label {
+      padding: 0 12px 10px;
+      color: #71809c;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.35px;
+      text-transform: uppercase;
+    }
+    .nav-list { display: grid; gap: 7px; }
+    .nav-link {
+      position: relative;
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      gap: 12px;
+      padding: 0 13px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: transparent;
+      color: #9eabc2;
+      text-align: left;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .nav-link:hover { transform: translateX(2px); background: rgba(255,255,255,.045); color: #fff; }
+    .nav-link.active {
+      border-color: rgba(129,140,248,.24);
+      background: linear-gradient(100deg, rgba(79,70,229,.28), rgba(79,70,229,.1));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 5px 16px rgba(49,46,129,.2);
+      color: #eef0ff;
+    }
+    .nav-link.active::before {
+      position: absolute;
+      inset: 9px auto 9px 0;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent-bright);
+      box-shadow: 0 0 12px rgba(129,140,248,.9);
+      content: "";
+    }
+    .nav-link svg { width: 19px; height: 19px; flex: 0 0 19px; }
+    .nav-link.active svg { color: var(--accent-bright); filter: drop-shadow(0 0 5px rgba(129,140,248,.45)); }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 10px 0;
+      border-top: 1px solid var(--line);
+      color: #7886a0;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .main { min-height: 100vh; margin-left: 254px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      min-height: 80px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 36px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9,13,22,.78);
+      box-shadow: 0 8px 26px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.025);
+      backdrop-filter: blur(14px);
+    }
+    .page-kicker { margin: 0 0 4px; color: #7886a0; font-size: 10px; font-weight: 700; letter-spacing: .9px; text-transform: uppercase; }
+    .page-title { margin: 0; color: #f2f5ff; font-size: 20px; font-weight: 800; letter-spacing: -.7px; }
+    .primary-btn {
+      display: inline-flex;
+      min-height: 41px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid rgba(199,210,254,.35);
+      border-radius: 10px;
+      background: linear-gradient(150deg, #818cf8, #6366f1 62%, #4f46e5);
+      box-shadow: 0 7px 0 #3730a3, 0 12px 23px rgba(79,70,229,.27), inset 0 1px 0 rgba(255,255,255,.36);
+      color: #fff;
+      font-weight: 700;
+      transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    }
+    .primary-btn:hover { filter: brightness(1.09); transform: translateY(-2px); box-shadow: 0 9px 0 #3730a3, 0 16px 28px rgba(79,70,229,.32), inset 0 1px 0 rgba(255,255,255,.36); }
+    .primary-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #3730a3, 0 5px 12px rgba(79,70,229,.22), inset 0 1px 0 rgba(255,255,255,.25); }
+    .primary-btn:disabled { cursor: not-allowed; filter: grayscale(.45); transform: none; }
+    .primary-btn svg { width: 17px; height: 17px; }
+    .content { width: min(1500px, 100%); margin: 0 auto; padding: 30px 36px 48px; }
+    .section { display: none; }
+    .section.active { display: block; animation: appear .24s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .welcome { margin-bottom: 22px; }
+    .welcome h2 { margin: 0 0 6px; color: #e9edfa; font-size: 17px; letter-spacing: -.35px; }
+    .welcome p { margin: 0; color: var(--muted); font-size: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 27px; }
+    .kpi-card {
+      position: relative;
+      min-height: 132px;
+      padding: 19px 20px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(26,36,59,.98), rgba(17,25,42,.98));
+      box-shadow: var(--shadow-card);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      transform-style: preserve-3d;
+    }
+    .kpi-card::before {
+      position: absolute;
+      top: -62px;
+      right: -44px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow, rgba(99,102,241,.22)), transparent 69%);
+      content: "";
+      pointer-events: none;
+    }
+    .kpi-card::after {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+      content: "";
+    }
+    .kpi-card:hover {
+      transform: perspective(800px) translateY(-4px) rotateX(2deg);
+      border-color: rgba(165,180,252,.28);
+      box-shadow: 0 24px 48px rgba(0,0,0,.38), 0 0 25px rgba(99,102,241,.08), inset 0 1px 0 rgba(255,255,255,.14);
+    }
+    .kpi-card:nth-child(2) { --glow: rgba(16,185,129,.2); }
+    .kpi-card:nth-child(3) { --glow: rgba(6,182,212,.19); }
+    .kpi-card:nth-child(4) { --glow: rgba(168,85,247,.2); }
+    .kpi-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .kpi-label { color: #a5b2ca; font-size: 11px; font-weight: 600; }
+    .kpi-icon {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border: 1px solid rgba(165,180,252,.16);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(129,140,248,.18), rgba(79,70,229,.1));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 4px 12px rgba(79,70,229,.1);
+      color: var(--accent-bright);
+    }
+    .kpi-card:nth-child(2) .kpi-icon { border-color: rgba(110,231,183,.16); color: var(--green); background: rgba(16,185,129,.1); }
+    .kpi-card:nth-child(3) .kpi-icon { border-color: rgba(103,232,249,.16); color: var(--cyan); background: rgba(8,145,178,.11); }
+    .kpi-card:nth-child(4) .kpi-icon { color: #d8b4fe; background: rgba(168,85,247,.11); }
+    .kpi-icon svg { width: 17px; height: 17px; }
+    .kpi-value { position: relative; z-index: 1; margin-top: 14px; color: #f5f7ff; font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .kpi-note { position: relative; z-index: 1; margin-top: 3px; color: #7886a0; font-size: 10px; }
+    .data-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(19,27,46,.98), rgba(15,22,38,.98));
+      box-shadow: var(--shadow-card);
+    }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 21px 22px 17px; }
+    .card-heading h2 { margin: 0; color: #eaf0ff; font-size: 15px; letter-spacing: -.25px; }
+    .card-heading p { margin: 5px 0 0; color: #8290aa; font-size: 11px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 9px; padding: 0 22px 16px; }
+    .search-wrap { position: relative; flex: 1 1 220px; }
+    .search-wrap svg { position: absolute; top: 50%; left: 12px; width: 16px; height: 16px; color: #74839f; transform: translateY(-50%); pointer-events: none; }
+    .search-input, .filter-select, .field-input, .field-select {
+      min-height: 39px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 9px;
+      outline: none;
+      background: #0e1627;
+      color: var(--text);
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .search-input::placeholder, .field-input::placeholder { color: #687792; }
+    .search-input:focus, .filter-select:focus, .field-input:focus, .field-select:focus {
+      border-color: rgba(129,140,248,.65);
+      background: #111b30;
+      box-shadow: 0 0 0 3px rgba(99,102,241,.14), 0 0 17px rgba(99,102,241,.08);
+    }
+    .search-input { width: 100%; padding: 0 12px 0 36px; }
+    .filter-select { min-width: 155px; padding: 0 30px 0 11px; color: #bac5d9; }
+    select option { background: #131b2e; color: var(--text); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: rgba(255,255,255,.025); }
+    th {
+      padding: 11px 16px;
+      border-top: 1px solid rgba(255,255,255,.035);
+      border-bottom: 1px solid var(--line);
+      color: #8492ac;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    td { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,.055); color: #b4bfd2; font-size: 11px; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .16s ease; }
+    tbody tr:hover { background: rgba(255,255,255,.025); }
+    .primary-cell { color: #e4eaf8; font-weight: 700; }
+    .secondary-cell { display: block; margin-top: 3px; color: #75839c; font-size: 10px; }
+    .money { color: #e2e9fa; font-weight: 700; white-space: nowrap; }
+    .status-select {
+      min-height: 29px;
+      padding: 3px 25px 3px 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      outline: none;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 7px rgba(0,0,0,.12);
+    }
+    .status-available, .status-scheduled { border-color: rgba(110,231,183,.17); background: rgba(16,185,129,.13); color: #86efc1; }
+    .status-sold, .status-completed { border-color: rgba(129,140,248,.2); background: rgba(99,102,241,.16); color: #bac3ff; }
+    .status-rented { border-color: rgba(252,211,77,.18); background: rgba(217,119,6,.13); color: #fcd34d; }
+    .status-cancelled { border-color: rgba(253,164,175,.18); background: rgba(225,29,72,.13); color: #fda4af; }
+    .delete-btn {
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid rgba(253,164,175,.19);
+      border-radius: 8px;
+      background: rgba(225,29,72,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 0 rgba(127,29,29,.28);
+      color: #fda4af;
+      font-size: 10px;
+      font-weight: 700;
+      transition: transform .13s ease, background .13s ease, box-shadow .13s ease;
+    }
+    .delete-btn:hover { background: rgba(225,29,72,.16); }
+    .delete-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 1px 0 rgba(127,29,29,.28); }
+    .empty-state { padding: 40px 18px; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 6px; color: #d8e0f0; font-size: 12px; }
+    .empty-state span { color: #8694ac; font-size: 11px; }
+    dialog {
+      width: min(530px, calc(100% - 32px));
+      max-height: min(88vh, 760px);
+      padding: 0;
+      overflow: auto;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      background: rgba(19,27,46,.88);
+      box-shadow: 0 34px 100px rgba(0,0,0,.62), 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12), 0 0 38px rgba(99,102,241,.08);
+      color: var(--text);
+      backdrop-filter: blur(16px);
+    }
+    dialog::backdrop { background: rgba(3,6,13,.72); backdrop-filter: blur(9px); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 24px 18px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0; color: #f0f3ff; font-size: 17px; letter-spacing: -.35px; }
+    .modal-head p { margin: 5px 0 0; color: #8997b0; font-size: 11px; }
+    .icon-btn {
+      display: grid;
+      width: 33px;
+      height: 33px;
+      flex: 0 0 33px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: rgba(255,255,255,.04);
+      color: #a2aec3;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .icon-btn:hover { transform: rotate(4deg); background: rgba(255,255,255,.09); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .modal-body { padding: 20px 24px 24px; }
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #c4cee0; font-size: 11px; font-weight: 700; }
+    .field-input, .field-select { width: 100%; padding: 0 11px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+    .secondary-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      background: linear-gradient(145deg, #1a243b, #131b2e);
+      box-shadow: 0 4px 0 #0b1120, inset 0 1px 0 rgba(255,255,255,.09);
+      color: #c3cde0;
+      font-weight: 700;
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+    .secondary-btn:hover { background: #202c46; }
+    .secondary-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b1120, inset 0 1px 0 rgba(255,255,255,.06); }
+    .form-message { margin: 13px 0 0; color: var(--amber); font-size: 11px; }
+    .toast-region { position: fixed; right: 22px; bottom: 22px; z-index: 10; display: grid; gap: 9px; width: min(360px, calc(100% - 32px)); }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 15px;
+      border: 1px solid rgba(110,231,183,.18);
+      border-radius: 11px;
+      background: rgba(19,27,46,.88);
+      box-shadow: 0 15px 40px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.1);
+      color: #e6ecfa;
+      backdrop-filter: blur(12px);
+      animation: toast-in .18s ease-out;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .toast-mark { display: grid; width: 23px; height: 23px; flex: 0 0 23px; place-items: center; border: 1px solid rgba(110,231,183,.22); border-radius: 50%; background: rgba(16,185,129,.14); color: var(--green); font-weight: 800; }
+    .toast.error { border-color: rgba(253,164,175,.2); }
+    .toast.error .toast-mark { border-color: rgba(253,164,175,.2); background: rgba(225,29,72,.14); color: var(--red); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (max-width: 1050px) {
+      .sidebar { width: 78px; align-items: center; padding-right: 10px; padding-left: 10px; }
+      .brand { justify-content: center; padding-right: 0; padding-left: 0; }
+      .brand-copy, .nav-label, .nav-link span, .sidebar-footer { display: none; }
+      .nav-list { width: 100%; }
+      .nav-link { justify-content: center; padding: 0; }
+      .nav-link svg { width: 20px; height: 20px; }
+      .main { margin-left: 78px; }
+      .content { padding-right: 24px; padding-left: 24px; }
+      .topbar { padding-right: 24px; padding-left: 24px; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { position: sticky; inset: auto; width: 100%; height: auto; flex-direction: row; justify-content: space-between; padding: 10px 14px; }
+      .brand { padding: 0; }
+      .brand-mark { width: 35px; height: 35px; flex-basis: 35px; }
+      .nav-list { display: flex; width: auto; gap: 4px; }
+      .nav-link { width: 40px; min-height: 40px; }
+      .main { margin-left: 0; }
+      .topbar { position: static; min-height: 68px; padding: 12px 18px; }
+      .content { padding: 22px 16px 36px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-bottom: 20px; }
+      .kpi-card { min-height: 114px; padding: 15px; }
+      .kpi-value { margin-top: 11px; font-size: 24px; }
+      .card-heading { padding: 18px 16px 15px; }
+      .toolbar { padding: 0 16px 14px; }
+      th, td { padding-right: 12px; padding-left: 12px; }
+    }
+    @media (max-width: 420px) {
+      .brand-copy { display: none; }
+      .nav-link { width: 36px; }
+      .topbar { padding-right: 14px; padding-left: 14px; }
+      .page-title { font-size: 17px; }
+      .primary-btn { min-height: 38px; padding: 0 11px; }
+      .kpi-grid { gap: 9px; }
+      .kpi-card { padding: 13px; }
+      .kpi-label { font-size: 10px; }
+      .kpi-icon { width: 30px; height: 30px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .modal-head, .modal-body { padding-right: 18px; padding-left: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="EstateFlow home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/><path d="M8 9h8"/>
+          </svg>
+        </span>
+        <span class="brand-copy"><span class="brand-name">EstateFlow</span><span class="brand-caption">PROPERTY MANAGER</span></span>
+      </a>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-link active" type="button" data-section="properties" aria-current="page" title="Properties">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><span>Properties</span>
+        </button>
+        <button class="nav-link" type="button" data-section="buyers" title="Buyers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3.3"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20M16 5.2a3.3 3.3 0 0 1 0 6.4M18 14a5.1 5.1 0 0 1 2.5 4.4V20"/></svg><span>Buyers</span>
+        </button>
+        <button class="nav-link" type="button" data-section="appointments" title="Appointments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17m-12 5 2.2 2.2L16 12"/></svg><span>Appointments</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">A clearer view of your<br>real estate business.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="page-kicker">Workspace / <span id="sectionKicker">Properties</span></p>
+          <h1 class="page-title" id="pageTitle">Property listings</h1>
+        </div>
+        <button class="primary-btn" id="addButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="addButtonText">Add property</span>
+        </button>
+      </header>
+
+      <div class="content">
+        <section class="section active" id="properties" aria-labelledby="propertyHeading">
+          <div class="welcome"><h2 id="propertyHeading">Your portfolio at a glance</h2><p>Manage your listings, buyers, and property visits from one place.</p></div>
+          <div class="kpi-grid" aria-label="Portfolio summary">
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Total properties</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg></span></div>
+              <div class="kpi-value" id="totalProperties">—</div><div class="kpi-note">Across your portfolio</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Available listings</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg></span></div>
+              <div class="kpi-value" id="availableProperties">—</div><div class="kpi-note">Ready to find a new owner</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Total buyers</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.3"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20M16 11a3.2 3.2 0 1 0 0-6.4M18 14a5.1 5.1 0 0 1 2.5 4.4V20"/></svg></span></div>
+              <div class="kpi-value" id="totalBuyers">—</div><div class="kpi-note">Registered in your network</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Scheduled appointments</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3M8 17h6"/></svg></span></div>
+              <div class="kpi-value" id="scheduledAppointments">—</div><div class="kpi-note">Currently awaiting a visit</div>
+            </article>
+          </div>
+
+          <article class="data-card">
+            <div class="card-heading"><div><h2>Property listings</h2><p>Keep track of every property in your portfolio.</p></div></div>
+            <div class="toolbar">
+              <label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input class="search-input" id="propertySearch" type="search" placeholder="Search properties..." aria-label="Search properties"></label>
+              <select class="filter-select" id="propertyFilter" aria-label="Filter properties by status"><option value="">All statuses</option><option>Available</option><option>Sold</option><option>Rented</option></select>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Property</th><th>Location</th><th>Price</th><th>Area</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="propTable"></tbody>
+            </table></div>
+          </article>
+        </section>
+
+        <section class="section" id="buyers" aria-labelledby="buyerHeading">
+          <div class="welcome"><h2 id="buyerHeading">Your buyer network</h2><p>Find buyer details and connect them with the right property.</p></div>
+          <article class="data-card">
+            <div class="card-heading"><div><h2>Registered buyers</h2><p>Contact details, budgets, and preferred locations.</p></div></div>
+            <div class="toolbar">
+              <label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input class="search-input" id="buyerSearch" type="search" placeholder="Search buyers..." aria-label="Search buyers"></label>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Buyer</th><th>Phone</th><th>Email</th><th>Budget</th><th>Preferred location</th></tr></thead>
+              <tbody id="buyerTable"></tbody>
+            </table></div>
+          </article>
+        </section>
+
+        <section class="section" id="appointments" aria-labelledby="appointmentHeading">
+          <div class="welcome"><h2 id="appointmentHeading">Property visits</h2><p>Keep upcoming visits organized and follow up on their status.</p></div>
+          <article class="data-card">
+            <div class="card-heading"><div><h2>Appointments</h2><p>Visits scheduled with your buyers.</p></div></div>
+            <div class="toolbar">
+              <label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input class="search-input" id="appointmentSearch" type="search" placeholder="Search appointments..." aria-label="Search appointments"></label>
+              <select class="filter-select" id="appointmentFilter" aria-label="Filter appointments by status"><option value="">All statuses</option><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Date &amp; time</th><th>Buyer</th><th>Property</th><th>Notes</th><th>Status</th></tr></thead>
+              <tbody id="apptTable"></tbody>
+            </table></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="addDialog" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div><h2 id="modalTitle">Add property</h2><p id="modalDescription">Add a new listing to your portfolio.</p></div>
+      <button class="icon-btn" id="closeDialog" type="button" aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <form class="form-panel active" id="propertyForm" data-endpoint="/api/properties/add">
+        <div class="form-grid">
+          <div class="field full"><label for="propertyTitle">Property title</label><input class="field-input" id="propertyTitle" name="title" placeholder="e.g. Modern city apartment" required></div>
+          <div class="field"><label for="propertyType">Property type</label><input class="field-input" id="propertyType" name="type" placeholder="Apartment, Villa..." required></div>
+          <div class="field"><label for="propertyLocation">Location</label><input class="field-input" id="propertyLocation" name="location" placeholder="City or neighborhood" required></div>
+          <div class="field"><label for="propertyPrice">Price (₹)</label><input class="field-input" id="propertyPrice" name="price" type="number" min="0" step="any" placeholder="0" required></div>
+          <div class="field"><label for="propertyArea">Area (sq. ft.)</label><input class="field-input" id="propertyArea" name="area" type="number" min="0" step="any" placeholder="0" required></div>
+        </div>
+        <div class="modal-actions"><button class="secondary-btn cancel-dialog" type="button">Cancel</button><button class="primary-btn" type="submit">Add property</button></div>
+      </form>
+
+      <form class="form-panel" id="buyerForm" data-endpoint="/api/buyers/add">
+        <div class="form-grid">
+          <div class="field full"><label for="buyerName">Full name</label><input class="field-input" id="buyerName" name="name" placeholder="Buyer name" required></div>
+          <div class="field"><label for="buyerPhone">Phone</label><input class="field-input" id="buyerPhone" name="phone" type="tel" placeholder="Phone number" required></div>
+          <div class="field"><label for="buyerEmail">Email</label><input class="field-input" id="buyerEmail" name="email" type="email" placeholder="name@example.com" required></div>
+          <div class="field"><label for="buyerBudget">Budget (₹)</label><input class="field-input" id="buyerBudget" name="budget" type="number" min="0" step="any" placeholder="0" required></div>
+          <div class="field"><label for="buyerLocation">Preferred location</label><input class="field-input" id="buyerLocation" name="location" placeholder="City or neighborhood" required></div>
+        </div>
+        <div class="modal-actions"><button class="secondary-btn cancel-dialog" type="button">Cancel</button><button class="primary-btn" type="submit">Register buyer</button></div>
+      </form>
+
+      <form class="form-panel" id="appointmentForm" data-endpoint="/api/appointments/add">
+        <div class="form-grid">
+          <div class="field full"><label for="apptPropSelect">Property</label><select class="field-select" name="propertyId" id="apptPropSelect" required></select></div>
+          <div class="field full"><label for="apptBuyerSelect">Buyer</label><select class="field-select" name="buyerId" id="apptBuyerSelect" required></select></div>
+          <div class="field"><label for="appointmentDate">Date</label><input class="field-input" id="appointmentDate" name="date" type="date" required></div>
+          <div class="field"><label for="appointmentTime">Time</label><input class="field-input" id="appointmentTime" name="time" type="time" required></div>
+          <div class="field full"><label for="appointmentNotes">Notes <span style="font-weight:400;color:#8290aa">(optional)</span></label><input class="field-input" id="appointmentNotes" name="notes" placeholder="Add a note for this visit"></div>
+        </div>
+        <p class="form-message" id="appointmentMessage" hidden></p>
+        <div class="modal-actions"><button class="secondary-btn cancel-dialog" type="button">Cancel</button><button class="primary-btn" type="submit">Schedule appointment</button></div>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    const state = {
+      data: { properties: [], buyers: [], appointments: [] },
+      activeSection: 'properties'
+    };
+
+    const sectionDetails = {
+      properties: { title: 'Property listings', add: 'Add property', form: 'propertyForm', modal: 'Add property', description: 'Add a new listing to your portfolio.', success: 'Property added' },
+      buyers: { title: 'Buyers', add: 'Register buyer', form: 'buyerForm', modal: 'Register buyer', description: 'Add a buyer to your network.', success: 'Buyer registered' },
+      appointments: { title: 'Appointments', add: 'Schedule visit', form: 'appointmentForm', modal: 'Schedule appointment', description: 'Arrange a visit with a buyer.', success: 'Appointment scheduled' }
+    };
+
+    const moneyFormatter = new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    });
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function formatMoney(value) {
+      const number = Number(value);
+      return Number.isFinite(number) ? moneyFormatter.format(number) : '—';
+    }
+
+    function statusClass(status) {
+      return 'status-' + String(status ?? '').toLowerCase();
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = `toast${isError ? ' error' : ''}`;
+      toast.setAttribute('role', isError ? 'alert' : 'status');
+      toast.innerHTML = `<span class="toast-mark" aria-hidden="true">${isError ? '!' : '✓'}</span><span>${escapeHtml(message)}</span>`;
+      document.getElementById('toastRegion').append(toast);
+      window.setTimeout(() => toast.remove(), 3600);
+    }
+
+    async function request(url, data) {
+      const response = await fetch(url, {
+        method: 'POST',
+        body: new URLSearchParams(data)
+      });
+      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      return response;
+    }
+
+    async function loadAll() {
+      const response = await fetch('/api/data');
+      if (!response.ok) throw new Error(`Could not load data (${response.status})`);
+      const data = await response.json();
+
+      state.data = {
+        properties: Array.isArray(data.properties) ? data.properties : [],
+        buyers: Array.isArray(data.buyers) ? data.buyers : [],
+        appointments: Array.isArray(data.appointments) ? data.appointments : []
+      };
+      render();
+    }
+
+    function renderMetrics() {
+      document.getElementById('totalProperties').textContent = state.data.properties.length;
+      document.getElementById('availableProperties').textContent =
+        state.data.properties.filter(property => property.status === 'Available').length;
+      document.getElementById('totalBuyers').textContent = state.data.buyers.length;
+      document.getElementById('scheduledAppointments').textContent =
+        state.data.appointments.filter(appointment => appointment.status === 'Scheduled').length;
+    }
+
+    function emptyRow(message, detail, columns) {
+      return `<tr><td colspan="${columns}"><div class="empty-state"><strong>${escapeHtml(message)}</strong><span>${escapeHtml(detail)}</span></div></td></tr>`;
+    }
+
+    function renderProperties() {
+      const query = document.getElementById('propertySearch').value.trim().toLowerCase();
+      const status = document.getElementById('propertyFilter').value;
+      const properties = state.data.properties.filter(property => {
+        const searchable = [property.id, property.title, property.type, property.location, property.price, property.area, property.status].join(' ').toLowerCase();
+        return searchable.includes(query) && (!status || property.status === status);
+      });
+      const body = document.getElementById('propTable');
+
+      if (!properties.length) {
+        body.innerHTML = emptyRow(
+          state.data.properties.length ? 'No matching properties' : 'No properties yet',
+          state.data.properties.length ? 'Try adjusting your search or status filter.' : 'Add a property to start building your portfolio.',
+          6
+        );
+        return;
+      }
+
+      body.innerHTML = properties.map(property => `
+        <tr>
+          <td><span class="primary-cell">${escapeHtml(property.title)}</span><span class="secondary-cell">${escapeHtml(property.type)} · #${escapeHtml(property.id)}</span></td>
+          <td>${escapeHtml(property.location)}</td>
+          <td class="money">${formatMoney(property.price)}</td>
+          <td>${escapeHtml(property.area)} sq. ft.</td>
+          <td><select class="status-select ${statusClass(property.status)}" data-kind="property" data-id="${escapeHtml(property.id)}" aria-label="Property status">
+            ${['Available', 'Sold', 'Rented'].map(option => `<option ${property.status === option ? 'selected' : ''}>${option}</option>`).join('')}
+          </select></td>
+          <td><button class="delete-btn" type="button" data-delete-property="${escapeHtml(property.id)}">Delete</button></td>
+        </tr>`).join('');
+    }
+
+    function renderBuyers() {
+      const query = document.getElementById('buyerSearch').value.trim().toLowerCase();
+      const buyers = state.data.buyers.filter(buyer =>
+        [buyer.id, buyer.name, buyer.phone, buyer.email, buyer.budget, buyer.location].join(' ').toLowerCase().includes(query)
+      );
+      const body = document.getElementById('buyerTable');
+
+      if (!buyers.length) {
+        body.innerHTML = emptyRow(
+          state.data.buyers.length ? 'No matching buyers' : 'No buyers yet',
+          state.data.buyers.length ? 'Try a different search term.' : 'Register a buyer to keep their details in one place.',
+          5
+        );
+        return;
+      }
+
+      body.innerHTML = buyers.map(buyer => `
+        <tr>
+          <td><span class="primary-cell">${escapeHtml(buyer.name)}</span><span class="secondary-cell">Buyer #${escapeHtml(buyer.id)}</span></td>
+          <td>${escapeHtml(buyer.phone)}</td>
+          <td>${escapeHtml(buyer.email)}</td>
+          <td class="money">${formatMoney(buyer.budget)}</td>
+          <td>${escapeHtml(buyer.location)}</td>
+        </tr>`).join('');
+    }
+
+    function renderAppointments() {
+      const query = document.getElementById('appointmentSearch').value.trim().toLowerCase();
+      const status = document.getElementById('appointmentFilter').value;
+      const propertyMap = new Map(state.data.properties.map(property => [String(property.id), property.title]));
+      const buyerMap = new Map(state.data.buyers.map(buyer => [String(buyer.id), buyer.name]));
+      const appointments = state.data.appointments.filter(appointment => {
+        const searchable = [
+          appointment.id, appointment.date, appointment.time, appointment.notes, appointment.status,
+          buyerMap.get(String(appointment.buyerId)) || `ID#${appointment.buyerId}`,
+          propertyMap.get(String(appointment.propertyId)) || `ID#${appointment.propertyId}`
+        ].join(' ').toLowerCase();
+        return searchable.includes(query) && (!status || appointment.status === status);
+      });
+      const body = document.getElementById('apptTable');
+
+      if (!appointments.length) {
+        body.innerHTML = emptyRow(
+          state.data.appointments.length ? 'No matching appointments' : 'No appointments yet',
+          state.data.appointments.length ? 'Try adjusting your search or status filter.' : 'Schedule a visit to see it listed here.',
+          5
+        );
+        return;
+      }
+
+      body.innerHTML = appointments.map(appointment => {
+        const buyer = buyerMap.get(String(appointment.buyerId)) || `ID#${appointment.buyerId}`;
+        const property = propertyMap.get(String(appointment.propertyId)) || `ID#${appointment.propertyId}`;
+        return `
+          <tr>
+            <td><span class="primary-cell">${escapeHtml(appointment.date)}</span><span class="secondary-cell">${escapeHtml(appointment.time)}</span></td>
+            <td>${escapeHtml(buyer)}</td>
+            <td>${escapeHtml(property)}</td>
+            <td>${escapeHtml(appointment.notes || '—')}</td>
+            <td><select class="status-select ${statusClass(appointment.status)}" data-kind="appointment" data-id="${escapeHtml(appointment.id)}" aria-label="Appointment status">
+              ${['Scheduled', 'Completed', 'Cancelled'].map(option => `<option ${appointment.status === option ? 'selected' : ''}>${option}</option>`).join('')}
+            </select></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function updateAppointmentOptions() {
+      const availableProperties = state.data.properties.filter(property => property.status === 'Available');
+      const propertySelect = document.getElementById('apptPropSelect');
+      const buyerSelect = document.getElementById('apptBuyerSelect');
+      const form = document.getElementById('appointmentForm');
+      const message = document.getElementById('appointmentMessage');
+      const submit = form.querySelector('[type="submit"]');
+
+      propertySelect.innerHTML = availableProperties.length
+        ? availableProperties.map(property => `<option value="${escapeHtml(property.id)}">${escapeHtml(property.title)} — ${escapeHtml(property.location)}</option>`).join('')
+        : '<option value="">No available properties</option>';
+      buyerSelect.innerHTML = state.data.buyers.length
+        ? state.data.buyers.map(buyer => `<option value="${escapeHtml(buyer.id)}">${escapeHtml(buyer.name)}</option>`).join('')
+        : '<option value="">No buyers registered</option>';
+
+      const canSchedule = availableProperties.length > 0 && state.data.buyers.length > 0;
+      submit.disabled = !canSchedule;
+      message.hidden = canSchedule;
+      message.textContent = canSchedule ? '' : 'To schedule a visit, add an available property and register a buyer.';
+    }
+
+    function render() {
+      renderMetrics();
+      renderProperties();
+      renderBuyers();
+      renderAppointments();
+      updateAppointmentOptions();
+    }
+
+    function setSection(sectionId) {
+      if (!sectionDetails[sectionId]) return;
+      state.activeSection = sectionId;
+
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.toggle('active', section.id === sectionId);
+      });
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const active = link.dataset.section === sectionId;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+
+      document.getElementById('sectionKicker').textContent = sectionDetails[sectionId].title;
+      document.getElementById('pageTitle').textContent = sectionDetails[sectionId].title;
+      document.getElementById('addButtonText').textContent = sectionDetails[sectionId].add;
+    }
+
+    function openAddDialog() {
+      const details = sectionDetails[state.activeSection];
+      document.querySelectorAll('.form-panel').forEach(form => {
+        form.classList.toggle('active', form.id === details.form);
+      });
+      document.getElementById('modalTitle').textContent = details.modal;
+      document.getElementById('modalDescription').textContent = details.description;
+      document.getElementById('addDialog').showModal();
+    }
+
+    async function handleStatusChange(select) {
+      const endpoint = select.dataset.kind === 'property'
+        ? '/api/properties/status'
+        : '/api/appointments/status';
+
+      try {
+        await request(endpoint, { id: select.dataset.id, status: select.value });
+        await loadAll();
+        showToast('Status updated');
+      } catch (error) {
+        showToast(error.message || 'Could not update status', true);
+        await loadAll().catch(loadError => showToast(loadError.message || 'Could not refresh data', true));
+      }
+    }
+
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => setSection(link.dataset.section));
+    });
+
+    document.getElementById('addButton').addEventListener('click', openAddDialog);
+    document.getElementById('closeDialog').addEventListener('click', () => document.getElementById('addDialog').close());
+    document.querySelectorAll('.cancel-dialog').forEach(button => {
+      button.addEventListener('click', () => document.getElementById('addDialog').close());
+    });
+    document.getElementById('addDialog').addEventListener('click', event => {
+      if (event.target === event.currentTarget) event.currentTarget.close();
+    });
+
+    document.getElementById('propertySearch').addEventListener('input', renderProperties);
+    document.getElementById('propertyFilter').addEventListener('change', renderProperties);
+    document.getElementById('buyerSearch').addEventListener('input', renderBuyers);
+    document.getElementById('appointmentSearch').addEventListener('input', renderAppointments);
+    document.getElementById('appointmentFilter').addEventListener('change', renderAppointments);
+
+    document.addEventListener('change', event => {
+      if (!event.target.matches('.status-select')) return;
+      event.target.className = `status-select ${statusClass(event.target.value)}`;
+      handleStatusChange(event.target);
+    });
+
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('[data-delete-property]');
+      if (!button) return;
+      if (!window.confirm('Delete this property? This action cannot be undone.')) return;
+
+      button.disabled = true;
+      try {
+        await request('/api/properties/delete', { id: button.dataset.deleteProperty });
+        await loadAll();
+        showToast('Property deleted');
+      } catch (error) {
+        button.disabled = false;
+        showToast(error.message || 'Could not delete property', true);
+      }
+    });
+
+    document.querySelectorAll('.form-panel').forEach(form => {
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const details = sectionDetails[state.activeSection];
+        const submitButton = form.querySelector('[type="submit"]');
+        submitButton.disabled = true;
+
+        try {
+          await request(form.dataset.endpoint, new FormData(form));
+          await loadAll();
+          form.reset();
+          document.getElementById('addDialog').close();
+          showToast(details.success);
+        } catch (error) {
+          showToast(error.message || 'Could not save your changes', true);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    });
+
+    loadAll().catch(error => showToast(error.message || 'Could not load data', true));
+  </script>
+</body>
+</html>
